@@ -62,7 +62,7 @@ p { margin:0 0 18px; }
 .services article:last-child { padding-right:0; }
 .service-media { margin:0 0 25px; height:235px; background:#e9ebea; display:flex; flex-direction:column; overflow:hidden; }
 .service-media .service-photo { width:100%; height:calc(100% - 43px); min-height:0; flex:1; object-fit:contain; background:#e7ebed; }
-.progressive-media .service-photo { background:#fff; padding:6px; }
+.progressive-media .service-photo { background:#25292c; padding:0; }
 .flow-media .service-photo { background:#192b36; padding:0; object-fit:cover; }
 .service-media figcaption { margin:0; min-height:43px; padding:7px 10px; color:#3f4c4c; font-size:.8125rem; line-height:1.4; flex:none; }
 .services h3 { font-size:1.5rem; min-height:88px; }

@@ -42,7 +42,8 @@ Beyaz eşya muhafazası ve otomotiv sac bağlantı parçası senaryoları hizmet
 ## Medya
 
 - CNC fotoğrafı: https://www.pexels.com/photo/close-up-photo-of-metal-tool-10406128/ — Pexels lisansı.
-- Progresif kalıp: Glenn McKechnie, https://commons.wikimedia.org/wiki/File:ProgressiveDieToyota-strip-scrap.jpg — CC BY-SA 3.0; dosya değiştirilmedi.
+- `progressive-die-design.jpg`: kullanıcı tarafından sağlanan temsili progresif kalıp tasarım görseli; hizmet kartı ve temsili senaryoda kullanılır.
+- Eski `progressive-die.jpg`: Glenn McKechnie, https://commons.wikimedia.org/wiki/File:ProgressiveDieToyota-strip-scrap.jpg — CC BY-SA 3.0; dosya değiştirilmedi, arşivde korunur.
 - Eski enjeksiyon kalıbı fotoğrafı: Timford99, https://commons.wikimedia.org/wiki/File:Injection_Mold_Tooling.jpg — CC BY 4.0. Dosya arşivde korunur; ana kartta kullanılmaz.
 - `mold-design.jpg`: yapay zekâ ile oluşturulan temsili kalıp montaj renderı; imalat resmi veya gerçek proje değildir.
 - `flow-analysis.svg`: şematik akış görseli; gerçek simülasyon sonucu değildir.
