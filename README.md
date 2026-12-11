@@ -37,3 +37,7 @@ Form, ziyaretçinin kendi e-posta uygulamasında taslak açar; sunucu üzerinden
 - Akış dağılımı: proje için hazırlanan şematik SVG, gerçek analiz sonucu değildir.
 
 Lisans bağlantıları ve atıflar site içinde de bulunur. Harici Vimeo videoları kaynak sahiplerine aittir ve indirilmeden gömülü oynatılır.
+
+## Kalıp tasarımı görseli
+
+`dist/images/mold-design.jpg`, yapay zekâ ile oluşturulmuş temsili enjeksiyon kalıbı montaj renderıdır; gerçek proje veya imalat resmi değildir.
