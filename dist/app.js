@@ -1,4 +1,5 @@
 import { buildBrief, emailDraft, exportBrief, services } from './brief.mjs';
+import { sendContact } from './contact.mjs';
 
 const menu = document.querySelector('.menu');
 const nav = document.querySelector('#main-nav');
@@ -77,6 +78,12 @@ const storageKey = 'lsezen-project-draft-v1';
 const draftLifetime = 24 * 60 * 60 * 1000;
 let storageAvailable = true;
 let currentBrief = null;
+let sending = false;
+let readyToSend = false;
+let lastSentFingerprint = '';
+const sendButton = form.querySelector('[type=submit]');
+const showBriefButton = document.querySelector('#show-brief');
+const clearButton = document.querySelector('#clear-draft');
 function values() { return Object.fromEntries(fields.map(key => [key, form.elements.namedItem(key).value])); }
 function hidePreview() {
   preview.hidden = true;
@@ -112,32 +119,83 @@ try {
 }
 form.addEventListener('input', event => {
   if (event.target.matches('input, textarea')) event.target.setCustomValidity('');
-  hidePreview(); status.textContent = ''; saveDraft();
+  hidePreview(); if (readyToSend) { status.textContent = ''; status.removeAttribute('data-state'); } saveDraft();
 });
 form.addEventListener('change', () => { hidePreview(); saveDraft(); });
 document.querySelectorAll('[data-service]').forEach(link => link.addEventListener('click', () => {
   form.elements.namedItem('service').value = link.dataset.service;
   hidePreview(); saveDraft();
 }));
-form.addEventListener('submit', event => {
-  event.preventDefault();
+function validateForm() {
   for (const key of ['name', 'message']) {
     const field = form.elements.namedItem(key);
     field.setCustomValidity(field.value.trim() ? '' : (key === 'name' ? 'Lütfen adınızı veya firma adınızı yazın.' : 'Lütfen projenizi kısaca anlatın.'));
   }
-  if (!form.reportValidity()) return;
-  saveDraft();
+  return form.reportValidity();
+}
+function showBrief({ focus = true } = {}) {
   currentBrief = buildBrief(values());
   previewBody.value = currentBrief.body;
   document.querySelector('#preview-subject').textContent = currentBrief.subject;
   const email = emailDraft(currentBrief);
   document.querySelector('#open-email').href = email.url;
   document.querySelector('#email-guidance').textContent = email.containsBody
-    ? 'E-posta uygulaması açılmazsa özeti kopyalayın veya metin dosyasını indirip info@lsezen.com adresine gönderin.'
-    : 'Özetiniz e-posta bağlantısına sığmayacak kadar uzun. Metni kopyalayıp e-postanıza yapıştırın veya indirdiğiniz dosyayı ekleyin. E-posta bağlantısı yalnızca alıcıyı açar.';
-  status.textContent = 'Özet hazırlandı; henüz e-posta gönderilmedi.';
+    ? 'Doğrudan gönderim kullanılamazsa özeti kopyalayabilir, indirebilir veya e-posta uygulamanızda açabilirsiniz.'
+    : 'Özet uzun olduğu için e-posta bağlantısı yalnızca alıcıyı açar. Metni kopyalayarak veya dosya olarak ekleyerek gönderin.';
   preview.hidden = false;
-  document.querySelector('#preview-title').focus();
+  if (focus) document.querySelector('#preview-title').focus();
+}
+showBriefButton.addEventListener('click', () => {
+  if (!validateForm()) return;
+  saveDraft(); showBrief();
+});
+function setSending(active) {
+  sending = active;
+  form.setAttribute('aria-busy', String(active));
+  for (const key of fields) form.elements.namedItem(key).disabled = active;
+  sendButton.disabled = active || !readyToSend;
+  clearButton.disabled = active;
+  showBriefButton.disabled = active;
+  sendButton.textContent = active ? 'Gönderiliyor…' : 'Mesajı gönder';
+}
+const sendErrors = {
+  'not-configured': 'Doğrudan gönderim hazırlanıyor. Şimdilik info@lsezen.com adresine e-posta gönderebilir veya proje özetini kopyalayabilirsiniz. Yazdıklarınız korundu.',
+  'delivery-unavailable': 'E-posta servisi gönderimi şu anda tamamlayamadı. Yazdıklarınız korundu. Özeti kopyalayıp info@lsezen.com adresine iletebilirsiniz.',
+  validation: 'Gönderim bilgilerini kontrol edin. Geçerli bir e-posta, ad/firma ve proje açıklaması gerekli.',
+  spam: 'Mesaj gönderilemedi. Lütfen alanları kontrol edip yeniden deneyin veya doğrudan e-posta gönderin.',
+  'rate-limit': 'Kısa sürede çok sayıda gönderim yapıldı. Bir süre sonra tekrar deneyin veya info@lsezen.com adresine yazın.',
+  server: 'Gönderim servisine şu anda ulaşılamıyor. Yazdıklarınız korundu; aşağıdaki özeti kopyalayıp e-postayla iletebilirsiniz.',
+  rejected: 'Gönderim servisi mesajı kabul etmedi. Yazdıklarınız korundu. Lütfen yeniden deneyin veya e-posta alternatifini kullanın.',
+};
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+  if (sending || !readyToSend || !validateForm()) return;
+  const data = { ...values(), website: form.elements.namedItem('website').value };
+  const fingerprint = JSON.stringify(data);
+  if (fingerprint === lastSentFingerprint) {
+    status.textContent = 'Bu mesaj gönderim için zaten alındı. Yeni bir talep için açıklamanızı güncelleyebilirsiniz.';
+    status.dataset.state = 'success'; status.focus(); return;
+  }
+  saveDraft();
+  status.textContent = 'Mesajınız gönderiliyor. Lütfen bekleyin…';
+  status.dataset.state = 'sending';
+  setSending(true);
+  try {
+    await sendContact(data);
+    lastSentFingerprint = fingerprint;
+    status.textContent = 'Mesajınız info@lsezen.com adresine iletilmek üzere gönderim servisi tarafından alındı. Teşekkür ederiz.';
+    status.dataset.state = 'success';
+    try { sessionStorage.removeItem(storageKey); } catch { /* Storage may be blocked. */ }
+    draftState.textContent = 'Gönderim alındı; geçici taslak kaydı temizlendi.';
+  } catch (error) {
+    if (error.code === 'not-configured') readyToSend = false;
+    status.textContent = sendErrors[error.code] || 'Gönderim sonucu doğrulanamadı. Yazdıklarınız korundu. Aynı mesajı tekrar göndermeden önce isterseniz info@lsezen.com ile iletişime geçin; özeti aşağıdan kopyalayabilir veya indirebilirsiniz.';
+    status.dataset.state = 'error';
+    showBrief({ focus: false });
+  } finally {
+    setSending(false);
+    status.focus();
+  }
 });
 document.querySelector('#copy-brief').addEventListener('click', async () => {
   if (!currentBrief) return;
@@ -161,8 +219,10 @@ document.querySelector('#open-email').addEventListener('click', () => {
   copyStatus.textContent = 'E-posta uygulamanızda içeriği kontrol edip gönderimi tamamlayın. Açılmazsa kopyalama veya indirme seçeneğini kullanın.';
 });
 document.querySelector('#clear-draft').addEventListener('click', () => {
+  if (sending) return;
+  lastSentFingerprint = '';
   form.reset(); fields.forEach(key => { const field = form.elements.namedItem(key); if (field.setCustomValidity) field.setCustomValidity(''); });
-  hidePreview(); status.textContent = 'Form ve bu sekmedeki taslak temizlendi.';
+  hidePreview(); if (readyToSend) { status.textContent = 'Form ve bu sekmedeki taslak temizlendi.'; status.removeAttribute('data-state'); }
   try { sessionStorage.removeItem(storageKey); } catch { /* Storage may be blocked. */ }
   draftState.textContent = 'Taslak temizlendi.';
 });
@@ -197,4 +257,17 @@ for (const shell of document.querySelectorAll('.video-shell')) {
   retry.addEventListener('click', loadVideo);
 }
 
-form.querySelector('[type=submit]').disabled = false;
+showBriefButton.disabled = false;
+status.textContent = 'Gönderim bağlantısı kontrol ediliyor…';
+fetch('/api/contact/status', { headers:{Accept:'application/json'}, cache:'no-store', signal:AbortSignal.timeout(8000) })
+  .then(async response => {
+    const data = await response.json();
+    readyToSend = response.ok && data.ready === true;
+    sendButton.disabled = !readyToSend;
+    if (readyToSend) { status.textContent=''; status.removeAttribute('data-state'); }
+    else { status.textContent=sendErrors['not-configured']; status.dataset.state='error'; }
+  })
+  .catch(() => {
+    status.textContent='Doğrudan gönderim bağlantısı kontrol edilemedi. Özeti görüntüleyip kopyalayabilir veya info@lsezen.com adresine e-posta gönderebilirsiniz.';
+    status.dataset.state='error';
+  });

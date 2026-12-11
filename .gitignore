@@ -1,6 +1,7 @@
-.DS_Store
+.openai/
+
+dist/server/
 .env
 .env.*
+!.env.example
 node_modules/
-.openai/
-outputs/

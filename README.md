@@ -1,41 +1,39 @@
 # Levent SEZEN — Website
 
-Plastik enjeksiyon kalıbı, progresif metal kesme kalıbı tasarımı ve plastik akış analizi hizmetleri için responsive, statik web sitesi.
+Plastik enjeksiyon kalıbı, progresif metal kesme kalıbı tasarımı ve akış analizi hizmetleri için web sitesi.
 
-## Çalıştırma
+## Çalıştırma ve test
 
-Derleme veya bağımlılık kurulumu gerekmez. ES modülleri kullanıldığı için dosyayı doğrudan açmak yerine HTTP sunucusu kullanın:
-
-```sh
-python3 -m http.server 8080 --directory dist
-```
-
-http://localhost:8080 adresini açın. Statik hosting yayın klasörü: `dist`.
-
-## Test
-
-Node.js ile:
+Node.js 22 veya üzeri, ek bağımlılık gerektirmez.
 
 ```sh
-node --test tests/brief.test.mjs
+npm test
+npm run build
+npm start
 ```
 
-## İçerik ve dosyalar
+Önizleme: http://localhost:8081. `dist/server/index.js` statik dosyaları da içeren Cloudflare Worker çıktısıdır; sürüm kontrolüne alınmaz. Sites yayınında `.openai/hosting.json` içindeki proje kimliği korunur ve `static` alanı kullanılmaz. Yalnız `dist` klasörünü statik barındırmaya yüklemek formun sunucu işlevini çalıştırmaz.
 
-- `dist/index.html`: sayfa, iki açıkça temsili senaryo ve proje özeti formu.
-- `dist/style.css`: grafit/bakır görsel kimlik, mobil düzen ve odak stilleri.
-- `dist/app.js`: menü, aktif bölüm, sekmeler, video durumları, oturum taslağı ve özet araçları.
-- `dist/brief.mjs`: e-posta metni ve uzun açıklama için güvenli bağlantı üretimi.
-- `dist/images/`: fotoğraflar ve temsili tasarım görselleri.
-- `tests/brief.test.mjs`: satır sonları, Türkçe metin, uzun açıklama ve hizmet doğrulama testleri.
+## Doğrudan iletişim formu
 
-## İletişim akışı
+Tarayıcı aynı sitenin `/api/contact` adresine gönderir. Sunucu Resend üzerinden yalnız **info@lsezen.com** alıcısına e-posta gönderir. Ziyaretçinin doğrulanmış biçimdeki e-posta alanı yanıt adresidir; teslim edildiği veya adresin sahipliği doğrulandığı anlamına gelmez.
 
-Adres: info@lsezen.com.
+Üretim ortamında iki değişken gerekir:
 
-Site sunucudan e-posta **göndermez**. Ziyaretçi önce proje özetini hazırlar; alıcı/konu/metni kopyalar, UTF-8 metin dosyası indirir veya kendi e-posta uygulamasında açar. Uzun metinler mailto URL sınırına takılmaması için bağlantıya konulmaz; kopyalama ve indirme ile tam metin korunur. Gönderim tamamlanmış gibi başarı mesajı gösterilmez.
+- `RESEND_API_KEY`: gönderim yetkili Resend API anahtarı, gizli değişken olarak saklanmalı.
+- `CONTACT_FROM`: Resend hesabında doğrulanmış alan adındaki gönderici adresi.
 
-Girdiler aynı sekmede yenilemeye dayanıklı `sessionStorage` taslağı olarak tutulur. Geri yükleme süresi en fazla 24 saattir; sekme oturumu veya tarayıcı davranışı bu süreyi kısaltabilir. Taslağı temizleme düğmesi formu ve oturum kaydını siler. Saklama veya pano izni engellenirse indirme ve elle kopyalama yolu kullanılabilir. Proje girdileri sunucuya gönderilmez.
+Anahtarı kaynak dosyalarına veya GitHub'a eklemeyin. `.env.example` yalnız değişken adlarını gösterir; yerel önizleme değişkenleri işlem ortamından okur, `.env` dosyasını otomatik yüklemez. Sites ortam değişkenleri sonraki yayınla etkinleşir. Alan adı doğrulaması: https://resend.com/docs/dashboard/domains/introduction
+
+Yapılandırma eksikse durum uç noktası hazır olmadığını bildirir; gönderim düğmesi kapalı kalır ve doğrudan e-posta/özet araçları kullanılabilir. API de 503 döndürür. Gerçek sağlayıcı onayı ve mesaj kimliği alınmadan başarı gösterilmez. Sağlayıcı kabulü, alıcının gelen kutusuna teslim edildiğinin kanıtı değildir.
+
+İsteklerde alan doğrulama, gizli spam alanı, aynı köken kontrolü, gövde boyut sınırı ve işlem belleğinde IP başına 5 istek/dakika sınırı vardır. Bellek sınırı dağıtık veya kalıcı değildir. Aynı içerik için sağlayıcıya kararlı tekrar önleme anahtarı gönderilir. Ağ hatalarında taslak korunur. Sunucu günlüklerine mesaj veya anahtar yazılmaz.
+
+Taslak tarayıcıda aynı sekmenin `sessionStorage` alanında en fazla 24 saat tutulur; sekme oturumu daha erken bitebilir. Başarılı kabul veya temizleme kaydı siler. Gönderim sırasında ad, e-posta, hizmet ve açıklama sunucu üzerinden Resend'e iletilir; tarayıcıya API anahtarı verilmez. Gizlilik bağlantısı formda bulunur.
+
+## Dosyalar
+
+`dist/`: arayüz ve medya. `server/contact-handler.mjs`: e-posta uç noktası. `scripts/`: Worker derleme ve önizleme. `tests/`: metin koruma, istemci hata durumları, sunucu doğrulaması, sabit alıcı, sağlayıcı yanıtı ve istek sınırı testleri. Testler gerçek e-posta göndermez.
 
 ## Temsili örnekler
 
@@ -50,6 +48,3 @@ Beyaz eşya muhafazası ve otomotiv sac bağlantı parçası senaryoları hizmet
 - `flow-analysis.svg`: şematik akış görseli; gerçek simülasyon sonucu değildir.
 - Tek harici Vimeo örneği: https://vimeo.com/473471060 — Kitware / ARGO. Yalnız oynatma isteğinde Vimeo yüklenir; kaynak atfı korunur. Yükleme sorunu için kaynak ve yeniden deneme seçenekleri vardır.
 
-## Kontrol edilenler
-
-1280 px masaüstü ve 390 px mobil görünüm; mobil menü adı/Escape/odak, sekmelerde klavye geçişi, temsili içerik etiketleri, gerçek satır sonları, kopyalama, indirme, yenilemede taslak geri yükleme, temizleme ve uzun metin alternatifi. E-posta gönderimi dış uygulamada kullanıcı tarafından tamamlanır.
