@@ -14,26 +14,9 @@ npm start
 
 Önizleme: http://localhost:8081. `dist/server/index.js` statik dosyaları da içeren Cloudflare Worker çıktısıdır; sürüm kontrolüne alınmaz. Sites yayınında `.openai/hosting.json` içindeki proje kimliği korunur ve `static` alanı kullanılmaz. Yalnız `dist` klasörünü statik barındırmaya yüklemek formun sunucu işlevini çalıştırmaz.
 
-## Doğrudan iletişim formu
+## İletişim
 
-Tarayıcı aynı sitenin `/api/contact` adresine gönderir. Sunucu Resend üzerinden yalnız **info@lsezen.com** alıcısına e-posta gönderir. Ziyaretçinin doğrulanmış biçimdeki e-posta alanı yanıt adresidir; teslim edildiği veya adresin sahipliği doğrulandığı anlamına gelmez.
-
-Üretim ortamında iki değişken gerekir:
-
-- `RESEND_API_KEY`: gönderim yetkili Resend API anahtarı, gizli değişken olarak saklanmalı.
-- `CONTACT_FROM`: Resend hesabında doğrulanmış alan adındaki gönderici adresi.
-
-Anahtarı kaynak dosyalarına veya GitHub'a eklemeyin. `.env.example` yalnız değişken adlarını gösterir; yerel önizleme değişkenleri işlem ortamından okur, `.env` dosyasını otomatik yüklemez. Sites ortam değişkenleri sonraki yayınla etkinleşir. Alan adı doğrulaması: https://resend.com/docs/dashboard/domains/introduction
-
-Yapılandırma eksikse durum uç noktası hazır olmadığını bildirir; gönderim düğmesi kapalı kalır ve doğrudan e-posta/özet araçları kullanılabilir. API de 503 döndürür. Gerçek sağlayıcı onayı ve mesaj kimliği alınmadan başarı gösterilmez. Sağlayıcı kabulü, alıcının gelen kutusuna teslim edildiğinin kanıtı değildir.
-
-İsteklerde alan doğrulama, gizli spam alanı, aynı köken kontrolü, gövde boyut sınırı ve işlem belleğinde IP başına 5 istek/dakika sınırı vardır. Bellek sınırı dağıtık veya kalıcı değildir. Aynı içerik için sağlayıcıya kararlı tekrar önleme anahtarı gönderilir. Ağ hatalarında taslak korunur. Sunucu günlüklerine mesaj veya anahtar yazılmaz.
-
-Taslak tarayıcıda aynı sekmenin `sessionStorage` alanında en fazla 24 saat tutulur; sekme oturumu daha erken bitebilir. Başarılı kabul veya temizleme kaydı siler. Gönderim sırasında ad, e-posta, hizmet ve açıklama sunucu üzerinden Resend'e iletilir; tarayıcıya API anahtarı verilmez. Gizlilik bağlantısı formda bulunur.
-
-## Dosyalar
-
-`dist/`: arayüz ve medya. `server/contact-handler.mjs`: e-posta uç noktası. `scripts/`: Worker derleme ve önizleme. `tests/`: metin koruma, istemci hata durumları, sunucu doğrulaması, sabit alıcı, sağlayıcı yanıtı ve istek sınırı testleri. Testler gerçek e-posta göndermez.
+İletişim formu kaldırıldı. Ziyaretçiler info@lsezen.com e-posta bağlantısını kullanır. Arayüz mesaj göndermez veya proje girdisi saklamaz. Eski form taslağı, sayfa açıldığında bu sekmenin oturum kaydından temizlenir. Önceki gönderim API adresleri 404 döndürür; gönderim anahtarı gerekmez. Sunucu ve form modülleri arşiv amaçlı kaynakta korunur, yayınlanan uç noktalar devre dışıdır.
 
 ## Temsili örnekler
 
