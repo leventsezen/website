@@ -96,3 +96,16 @@ for (const shell of document.querySelectorAll('.video-shell')) {
 }
 
 try { sessionStorage.removeItem('lsezen-project-draft-v1'); } catch { /* Storage may be blocked. */ }
+
+const contactEmail = document.querySelector('.contact-email');
+const contactService = document.querySelector('#contact-service');
+document.querySelectorAll('a[href="#teklif"]').forEach(link => {
+  link.addEventListener('click', () => {
+    const service = link.dataset.service;
+    contactEmail.href = service
+      ? 'mailto:info@lsezen.com?subject=' + encodeURIComponent(service + ' — Proje talebi')
+      : 'mailto:info@lsezen.com';
+    contactService.textContent = service ? 'Seçilen hizmet: ' + service + '. E-posta konusu hazır.' : '';
+    contactService.hidden = !service;
+  });
+});
