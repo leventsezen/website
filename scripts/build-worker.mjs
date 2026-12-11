@@ -1,5 +1,14 @@
 import { readFile, readdir, mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
+const htmlPath='dist/index.html';
+let html=await readFile(htmlPath,'utf8');
+for (const file of ['style.css','app.js']) {
+ const hash=createHash('sha256').update(await readFile('dist/'+file)).digest('hex').slice(0,12);
+ const pattern=new RegExp(file.replace('.', '\\.')+'(?:\\?v=[a-zA-Z0-9]+)?','g');
+ html=html.replace(pattern,file+'?v='+hash);
+}
+await writeFile(htmlPath,html);
 const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.jpg':'image/jpeg','.png':'image/png','.svg':'image/svg+xml','.ico':'image/x-icon'};
 const assets={};
 async function walk(dir) {
