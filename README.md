@@ -32,3 +32,13 @@ Beyaz eşya muhafazası ve otomotiv sac bağlantı parçası senaryoları hizmet
 - `flow-analysis.svg`: şematik akış görseli; gerçek simülasyon sonucu değildir.
 - Tek harici Vimeo örneği: https://vimeo.com/473471060 — Kitware / ARGO. Yalnız oynatma isteğinde Vimeo yüklenir; kaynak atfı korunur. Yükleme sorunu için kaynak ve yeniden deneme seçenekleri vardır.
 
+
+## Docker imajı ve CI
+
+GitHub Actions, main dalına gönderimlerde ve elle başlatıldığında siteyi test eder, Docker imajını oluşturur ve çalışan konteyneri HTTP üzerinden kontrol eder. Başarılı olursa `ghcr.io/leventsezen/website:latest` ve tam commit SHA etiketiyle GHCR'ye gönderir. Pull request çalışmalarında imaj yayımlanmaz. GITHUB_TOKEN kullanılır; ek registry parolası gerekmez.
+
+```sh
+docker run --rm -p 8080:8080 ghcr.io/leventsezen/website:latest
+```
+
+Ardından http://localhost:8080 adresini açın. Paket ilk oluşturulduğunda GitHub'ın paket görünürlüğü varsayılanı uygulanır; özel paket indirmek için GHCR oturumu gerekir. CI, mevcut lsezen.com yayınını veya DNS ayarlarını değiştirmez. İmaj yalnız statik siteyi sunar, eski form API'sini içermez. Yerel derleme: `docker build -t lsezen-website .`.

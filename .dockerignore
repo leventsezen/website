@@ -1,0 +1,10 @@
+**
+!Dockerfile
+!docker/
+!docker/default.conf
+!dist/
+!dist/index.html
+!dist/style.css
+!dist/app.js
+!dist/images/
+!dist/images/**
