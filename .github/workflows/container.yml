@@ -47,7 +47,7 @@ jobs:
           IMAGE="${IMAGE,,}"
           docker run --detach --name website-ci --publish 127.0.0.1:8080:8080 "$IMAGE:$GITHUB_SHA"
           trap 'docker logs website-ci; docker rm -f website-ci' EXIT
-          curl --retry 10 --retry-connrefused --retry-delay 1 --fail http://127.0.0.1:8080/healthz
+          curl --retry 10 --retry-all-errors --retry-max-time 30 --retry-delay 1 --fail http://127.0.0.1:8080/healthz
           curl --fail http://127.0.0.1:8080/ -o /tmp/website.html
           grep -q 'Levent SEZEN' /tmp/website.html
           curl --fail http://127.0.0.1:8080/style.css -o /tmp/style.css
