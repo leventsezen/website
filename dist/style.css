@@ -213,3 +213,13 @@ footer a[href^="mailto:"] { display:inline-flex; align-items:center; min-height:
   .services h3,.services ul { min-height:0; }
   .services a { justify-self:start; }
 }
+
+.injection-copy>p { color:var(--muted); margin:22px 0; }
+.injection-copy ul { padding:0; list-style:none; color:#ccd2d2; margin:0 0 24px; }
+.injection-copy li { margin-bottom:10px; }
+.injection-copy li:before { content:'—'; margin-right:8px; color:var(--copper); }
+.services .service-image-only .service-media { margin-bottom:0; }
+@media (min-width:761px) and (max-width:960px) {
+  .services .service-image-only { grid-template-columns:1fr; }
+  .services .service-image-only .service-media { grid-row:auto; max-width:460px; width:100%; }
+}
