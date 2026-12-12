@@ -65,36 +65,6 @@ tabs.forEach((tab, index) => {
 });
 document.querySelector('#year').textContent = new Date().getFullYear();
 
-for (const shell of document.querySelectorAll('.video-shell')) {
-  const wrapper = shell.closest('.analysis-video');
-  const videoStatus = wrapper.querySelector('.video-status');
-  const retry = wrapper.querySelector('.video-retry');
-  let timer;
-  function loadVideo() {
-    clearTimeout(timer);
-    shell.setAttribute('aria-busy', 'true'); videoStatus.textContent = 'Video oynatıcısı yükleniyor…'; retry.hidden = true;
-    const iframe = document.createElement('iframe');
-    iframe.src = `https://player.vimeo.com/video/${shell.dataset.video}?autoplay=1&dnt=1`;
-    iframe.title = shell.dataset.title; iframe.allow = 'autoplay; fullscreen; picture-in-picture'; iframe.allowFullscreen = true;
-    iframe.referrerPolicy = 'strict-origin-when-cross-origin';
-    iframe.addEventListener('load', () => {
-      clearTimeout(timer); shell.setAttribute('aria-busy', 'false');
-      videoStatus.textContent = 'Video açılmadıysa kaynak bağlantısını kullanabilir veya yeniden yükleyebilirsiniz.';
-      retry.hidden = false;
-    }, { once: true });
-    iframe.addEventListener('error', () => {
-      clearTimeout(timer); shell.setAttribute('aria-busy', 'false');
-      videoStatus.textContent = 'Video yüklenemedi. Kaynak bağlantısını kullanın veya yeniden deneyin.'; retry.hidden = false;
-    });
-    timer = setTimeout(() => {
-      shell.setAttribute('aria-busy', 'false'); videoStatus.textContent = 'Video yüklemesi uzadı. Kaynak bağlantısından izleyin veya yeniden deneyin.'; retry.hidden = false;
-    }, 12000);
-    shell.replaceChildren(iframe);
-  }
-  shell.querySelector('.video-load').addEventListener('click', loadVideo);
-  retry.addEventListener('click', loadVideo);
-}
-
 try { sessionStorage.removeItem('lsezen-project-draft-v1'); } catch { /* Storage may be blocked. */ }
 
 const contactEmail = document.querySelector('.contact-email');
