@@ -205,3 +205,6 @@ footer a[href^="mailto:"] { display:inline-flex; align-items:center; min-height:
   .services .service-image-only { grid-template-columns:1fr; }
   .services .service-image-only .service-media { grid-row:auto; max-width:460px; width:100%; }
 }
+
+nav .nav-linkedin { display:inline-flex; align-items:center; gap:9px; min-height:44px; }
+.nav-linkedin svg { flex:none; }

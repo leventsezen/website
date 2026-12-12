@@ -19,7 +19,7 @@ document.addEventListener('click', event => {
 const mobile = matchMedia('(max-width: 760px)');
 mobile.addEventListener('change', () => setMenu(false));
 
-const navLinks = [...nav.querySelectorAll('a')];
+const navLinks = [...nav.querySelectorAll('a[href^="#"]')];
 const trackedSections = navLinks.map(link => document.querySelector(link.hash));
 let scrollPending = false;
 function updateLocation() {
