@@ -42,9 +42,8 @@ p { margin:0 0 18px; }
 .hero-foot p { font-size:.9375rem; margin:0; }
 .hero-foot p span { color:var(--muted); font-size:.875rem; }
 .hero-photo { margin:0; position:relative; align-self:stretch; min-height:580px; overflow:hidden; background:#25323b; }
-.hero-photo>img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:58% center; filter:saturate(.7); }
+.hero-photo>img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:58% center; filter:saturate(.7); transform:scale(1.01); }
 .hero-photo:after { content:''; position:absolute; inset:0; background:linear-gradient(0deg,#0c1419e6,transparent 50%); }
-.photo-tag { position:absolute; top:25px; left:25px; color:#fff; font-size:.875rem; line-height:1.5; letter-spacing:1px; }
 .ribbon { display:flex; justify-content:space-between; gap:20px; padding:24px 5%; border-block:1px solid var(--line); color:#c7cecf; flex-wrap:wrap; font-size:.875rem; }
 .ribbon span:before { content:'+'; color:var(--copper); margin-right:12px; }
 .section { padding:85px 5%; }
