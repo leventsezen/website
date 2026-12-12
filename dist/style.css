@@ -208,3 +208,22 @@ footer a[href^="mailto:"] { display:inline-flex; align-items:center; min-height:
 
 nav .nav-linkedin { display:inline-flex; align-items:center; gap:9px; min-height:44px; }
 .nav-linkedin svg { flex:none; }
+
+.brand-with-logo { display:inline-flex; align-items:center; gap:14px; }
+.brand-mark { display:block; width:56px; height:56px; object-fit:contain; flex:none; }
+@media(max-width:960px) and (min-width:761px) {
+  header .brand-with-logo { gap:8px; font-size:1.25rem; }
+  header .brand-mark { width:40px; height:40px; }
+  header { gap:16px; }
+  nav { gap:12px; }
+}
+@media(max-width:760px) {
+  .brand-with-logo { gap:10px; }
+  .brand-mark { width:40px; height:40px; }
+}
+@media(max-width:400px) {
+  header .brand-with-logo { gap:8px; font-size:1.1rem; }
+  header .brand-mark { width:28px; height:36px; }
+  header .brand-with-logo span { font-size:.65rem; letter-spacing:.3px; }
+  header { gap:12px; }
+}
